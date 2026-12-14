@@ -16,7 +16,7 @@ brew update
 brew upgrade cathedralos/omega/omega
 ```
 
-`omega update` updates a project's dependencies, not the compiler installation.
+`omega packages update` updates a project's dependencies, not the compiler installation.
 This tap installs the complete prebuilt bundle and Git; it does not compile Rust.
 See the [installation guide](https://github.com/CathedralOS/Omega/blob/main/wiki/installation.md)
 for a first native program and dependency review.
