@@ -109,6 +109,20 @@ def verify_manifest(bundle):
     return manifest
 
 
+SMOKE_CHECK = """use {omega}/language/core/process/process_exit.omg as process;
+public machine smoke(value: u32) -> u32 { value }
+"""
+
+
+def check_smoke(executable, workspace):
+    environment = os.environ.copy()
+    for name in ("OMEGA_LIBRARY_ROOT", "GH_TOKEN", "GITHUB_TOKEN"):
+        environment.pop(name, None)
+    check_file = workspace / "check.omg"
+    check_file.write_text(SMOKE_CHECK, encoding="utf-8")
+    run([executable, "--check", check_file], cwd=workspace, environment=environment, expected=0, timeout=300)
+
+
 def git_source_smoke(executable, manifest, workspace):
     environment = os.environ.copy()
     for name in ("OMEGA_LIBRARY_ROOT", "GH_TOKEN", "GITHUB_TOKEN"):
@@ -189,6 +203,7 @@ def main():
     if workspace.exists():
         shutil.rmtree(workspace)
     workspace.mkdir(parents=True)
+    check_smoke(executable, workspace)
     git_source_smoke(executable, manifest, workspace)
     print(f"verified {manifest['version']} ({manifest['commit']}; {manifest['host']})")
 
