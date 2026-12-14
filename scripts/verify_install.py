@@ -157,7 +157,7 @@ def git_source_smoke(executable, manifest, workspace):
     )
     review = project / "build/package-manager" / f"review-{target}.txt"
     document = review.read_bytes().decode("utf-8")
-    document, accepted = re.subn(r"(?m)^decision = pending$", "decision = accept", document)
+    document, accepted = re.subn(r"(?m)^(decision .+) pending$", r"\1 accept", document)
     if not accepted:
         raise ValueError("git smoke fixture produced no pending review decisions")
     review.write_bytes(document.encode("utf-8"))
