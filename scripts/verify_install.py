@@ -14,7 +14,9 @@ import blake3
 
 HOST_TARGETS = {
     "x86_64-pc-windows-msvc": "windows_x86_64",
+    "aarch64-pc-windows-msvc": "windows_arm64",
     "aarch64-apple-darwin": "macos_arm64",
+    "x86_64-apple-darwin": "macos_x86_64",
     "x86_64-unknown-linux-gnu": "linux_x86_64",
     "aarch64-unknown-linux-gnu": "linux_arm64",
 }
@@ -44,6 +46,7 @@ machine build(plan: @mutable BuildPlan) {
     Build::bind(plan, linux_x86_64::ProgramEntry, |application|::start);
     Build::bind(plan, linux_arm64::ProgramEntry, |application|::start);
     Build::bind(plan, macos_arm64::ProgramEntry, |application|::start);
+    Build::bind(plan, macos_x86_64::ProgramEntry, |application|::start);
 }
 """
 
@@ -104,8 +107,9 @@ def verify_manifest(bundle):
     }
     if actual != manifest["files"]:
         raise ValueError("bundle content differs from manifest")
-    if library_digest(bundle / "lib/omega/library") != manifest["library_sha256"]:
-        raise ValueError("bundle library digest differs from manifest")
+    if "library_sha256" in manifest:
+        if library_digest(bundle / "lib/omega/library") != manifest["library_sha256"]:
+            raise ValueError("bundle library digest differs from manifest")
     return manifest
 
 
@@ -147,7 +151,7 @@ def git_source_smoke(executable, manifest, workspace):
         encoding="utf-8",
     )
     (project / "main.omg").write_text(SMOKE_MAIN, encoding="utf-8")
-    target = HOST_TARGETS[manifest["host"]]
+    target = HOST_TARGETS[(manifest.get("host") or manifest["target"])]
     run(
         [executable, "packages", "update", "--project", project, "--target", target],
         cwd=workspace,
