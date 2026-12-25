@@ -209,7 +209,8 @@ def main():
     workspace.mkdir(parents=True)
     check_smoke(executable, workspace)
     git_source_smoke(executable, manifest, workspace)
-    print(f"verified {manifest['version']} ({manifest['commit']}; {manifest['host']})")
+    host = manifest.get('host') or manifest['target']
+    print(f"verified {manifest['version']} ({manifest['commit']}; {host})")
 
 
 if __name__ == "__main__":
